@@ -143,6 +143,16 @@ public class TestSimplePolynomial {
         return map;
     }
 
+    public static Term mult(Term left, Term right) {
+        long coef = left.coef * right.coef;
+        if (coef == 0L)
+            return term(0L);
+        Map<String, Long> map = new LinkedHashMap<>(left.vars);
+        for (var e : right.vars.entrySet())
+            map.compute(e.getKey(), (k, v) -> v == null ? e.getValue() : v + e.getValue());
+        return term(map, coef);
+    }
+
     @Test
     public void testPol() {
         assertEquals(Map.of(Map.of("x", 2L), 1L, Map.of(), 1L), pol(term(vars(var("x", 2))), term(1)));
@@ -165,5 +175,11 @@ public class TestSimplePolynomial {
         assertEquals(Map.of("x", 2L, "y", 3L), vars(var("x", 2), var("y", 3)));
         assertEquals(Map.of("x", 6L, "y", 3L), vars(var("x", 2), var("y", 3), var("x", 4)));
         assertEquals(Map.of("x", 5L, "y", 1L), vars(var("x"), var("y"), var("x", 4)));
+    }
+
+    @Test
+    public void testTermMult() {
+        assertEquals(term(vars(var("x", 3), var("y", 2)), 3),
+            mult(term(vars(var("x"), var("y", 2)), 3), term(vars(var("x", 2)))));
     }
 }
