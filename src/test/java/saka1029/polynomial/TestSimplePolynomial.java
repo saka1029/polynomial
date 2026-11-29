@@ -10,17 +10,17 @@ import org.junit.Test;
 
 public class TestSimplePolynomial {
 
-    static class Pair<X, Y> {
-        public final X x;
-        public final Y y;
+    static class KV<K, V> {
+        public final K k;
+        public final V v;
 
-        Pair(X a, Y b) {
-            this.x = a;
-            this.y = b;
+        KV(K k, V v) {
+            this.k = k;
+            this.v = v;
         }
     }
 
-    static class Term extends Pair<Map<String, Long>, Long> {
+    static class Term extends KV<Map<String, Long>, Long> {
         Term(Map<String, Long> t, long c) {
             Objects.requireNonNull(t, "t");
             super(t, c);
@@ -29,18 +29,18 @@ public class TestSimplePolynomial {
         @Override
         public boolean equals(Object obj) {
             return obj instanceof Term p
-                && p.x.equals(x)
-                && p.y.equals(y);
+                && p.k.equals(k)
+                && p.v.equals(v);
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash(x, y);
+            return Objects.hash(k, v);
         }
 
         @Override
         public String toString() {
-            return "Term(%s, %s)".formatted(x, y);
+            return "Term(%s, %s)".formatted(k, v);
         }
     }
 
@@ -52,16 +52,20 @@ public class TestSimplePolynomial {
         return new Term(t, 1L);
     }
 
+    public static Term term(long c) {
+        return new Term(vars(), c);
+    }
+
     static void add(Map<Map<String, Long>, Long> map, Term term) {
-        Objects.requireNonNull(term.x, "v");
-        long coef = term.y;
-        Long old = map.get(term.x);
+        Objects.requireNonNull(term.k, "v");
+        long coef = term.v;
+        Long old = map.get(term.k);
         if (old != null)
             coef += old;
         if (coef != 0L)
-            map.put(term.x, coef);
+            map.put(term.k, coef);
         else
-            map.remove(term.x);
+            map.remove(term.k);
     }
 
     public static Map<Map<String, Long>, Long> pol(Term... terms) {
@@ -94,7 +98,7 @@ public class TestSimplePolynomial {
         return sb.toString();
     }
 
-    static class Var extends Pair<String, Long> {
+    static class Var extends KV<String, Long> {
         Var(String v, long p) {
             if (p < 1)
                 throw new IndexOutOfBoundsException("p");
@@ -104,18 +108,18 @@ public class TestSimplePolynomial {
         @Override
         public boolean equals(Object obj) {
             return obj instanceof Var p
-                && p.x.equals(x)
-                && p.y.equals(y);
+                && p.k.equals(k)
+                && p.v.equals(v);
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash(x, y);
+            return Objects.hash(k, v);
         }
 
         @Override
         public String toString() {
-            return "Var(%s, %s)".formatted(x, y);
+            return "Var(%s, %s)".formatted(k, v);
         }
     }
 
@@ -129,7 +133,7 @@ public class TestSimplePolynomial {
 
     static void add(Map<String, Long> map, Var var) {
         Objects.requireNonNull(var, "var");
-        map.compute(var.x, (x, y) -> y == null ? var.y : y + var.y);
+        map.compute(var.k, (x, y) -> y == null ? var.v : y + var.v);
     }
 
     public static Map<String, Long> vars(Var... vars) {
@@ -141,17 +145,17 @@ public class TestSimplePolynomial {
 
     @Test
     public void testPol() {
-        assertEquals(Map.of(Map.of("x", 2L), 1L, Map.of(), 1L), pol(term(vars(var("x", 2))), term(vars())));
-        assertEquals(Map.of(Map.of("x", 2L), 1L, Map.of(), 4L), pol(term(vars(var("x", 2))), term(vars()), term(vars(), 3)));
+        assertEquals(Map.of(Map.of("x", 2L), 1L, Map.of(), 1L), pol(term(vars(var("x", 2))), term(1)));
+        assertEquals(Map.of(Map.of("x", 2L), 1L, Map.of(), 4L), pol(term(vars(var("x", 2))), term(1), term(3)));
         assertEquals(Map.of(Map.of("x", 2L), 3L), pol(term(vars(var("x", 2))), term(vars(var("x", 2)), 2)));
         assertEquals(Map.of(), pol(term(vars(var("x", 2))), term(vars(var("x", 2)), -1)));
     }
 
     @Test
     public void testString() {
-        assertEquals("+x^2+4", string(pol(term(vars(var("x", 2))), term(vars()), term(vars(), 3))));
+        assertEquals("+x^2+4", string(pol(term(vars(var("x", 2))), term(1), term(3))));
         assertEquals("+3x^2", string(pol(term(vars(var("x", 2))), term(vars(var("x", 2)), 2))));
-        assertEquals("-4x^2y^3+2x+3", string(pol(term(vars(var("x", 2), var("y", 3)), -4), term(vars(var("x", 1)), 2), term(vars(), 3))));
+        assertEquals("-4x^2y^3+2x+3", string(pol(term(vars(var("x", 2), var("y", 3)), -4), term(vars(var("x", 1)), 2), term(3))));
         assertEquals("+0", string(pol(term(vars(var("x", 2))), term(vars(var("x", 2)), -1))));
     }
 
