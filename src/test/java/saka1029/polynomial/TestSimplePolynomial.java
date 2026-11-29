@@ -10,37 +10,32 @@ import org.junit.Test;
 
 public class TestSimplePolynomial {
 
-    static class KV<K, V> {
-        public final K k;
-        public final V v;
+    static class Term {
 
-        KV(K k, V v) {
-            this.k = k;
-            this.v = v;
-        }
-    }
+        final Map<String, Long> vars;
+        final long coef;
 
-    static class Term extends KV<Map<String, Long>, Long> {
-        Term(Map<String, Long> t, long c) {
-            Objects.requireNonNull(t, "t");
-            super(t, c);
+        Term(Map<String, Long> vars, long coef) {
+            Objects.requireNonNull(vars, "vars");
+            this.vars = vars;
+            this.coef = coef;
         }
 
         @Override
         public boolean equals(Object obj) {
-            return obj instanceof Term p
-                && p.k.equals(k)
-                && p.v.equals(v);
+            return obj instanceof Term t
+                && t.vars.equals(vars)
+                && t.coef == coef;
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash(k, v);
+            return Objects.hash(vars, coef);
         }
 
         @Override
         public String toString() {
-            return "Term(%s, %s)".formatted(k, v);
+            return "Term(%s, %s)".formatted(vars, coef);
         }
     }
 
@@ -57,15 +52,15 @@ public class TestSimplePolynomial {
     }
 
     static void add(Map<Map<String, Long>, Long> map, Term term) {
-        Objects.requireNonNull(term.k, "v");
-        long coef = term.v;
-        Long old = map.get(term.k);
+        Objects.requireNonNull(term.vars, "term.vars");
+        long coef = term.coef;
+        Long old = map.get(term.vars);
         if (old != null)
             coef += old;
         if (coef != 0L)
-            map.put(term.k, coef);
+            map.put(term.vars, coef);
         else
-            map.remove(term.k);
+            map.remove(term.vars);
     }
 
     public static Map<Map<String, Long>, Long> pol(Term... terms) {
@@ -98,28 +93,33 @@ public class TestSimplePolynomial {
         return sb.toString();
     }
 
-    static class Var extends KV<String, Long> {
-        Var(String v, long p) {
-            if (p < 1)
-                throw new IndexOutOfBoundsException("p");
-            super(v, p);
+    static class Var {
+
+        final String var;
+        final long power;
+
+        Var(String var, long power) {
+            if (power < 1)
+                throw new IndexOutOfBoundsException("power");
+            this.var = var;
+            this.power = power;
         }
 
         @Override
         public boolean equals(Object obj) {
-            return obj instanceof Var p
-                && p.k.equals(k)
-                && p.v.equals(v);
+            return obj instanceof Var v
+                && v.var.equals(var)
+                && v.power == power;
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash(k, v);
+            return Objects.hash(var, power);
         }
 
         @Override
         public String toString() {
-            return "Var(%s, %s)".formatted(k, v);
+            return "Var(%s, %s)".formatted(var, power);
         }
     }
 
@@ -133,7 +133,7 @@ public class TestSimplePolynomial {
 
     static void add(Map<String, Long> map, Var var) {
         Objects.requireNonNull(var, "var");
-        map.compute(var.k, (x, y) -> y == null ? var.v : y + var.v);
+        map.compute(var.var, (x, y) -> y == null ? var.power : y + var.power);
     }
 
     public static Map<String, Long> vars(Var... vars) {
