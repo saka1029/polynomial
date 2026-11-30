@@ -10,6 +10,17 @@ import static saka1029.polynomial.Functions.*;
 public class TestFunctions {
 
     @Test
+    public void testPolException() {
+        var ex = new RuntimeException();
+        try {
+            throw new PolException(ex);
+        } catch (PolException x) {
+            assertEquals(ex, x.getCause());
+        }
+
+    }
+
+    @Test
     public void testVarToString() {
         assertEquals("var(x, 2)", var("x", 2).toString());
         assertEquals("var(x, 1)", var("x").toString());
@@ -69,6 +80,14 @@ public class TestFunctions {
     }
 
     @Test
+    public void testTermEquals() {
+        assertEquals(term(3), term(3));
+        assertNotEquals(term(3), 3);
+        assertNotEquals(term(vars(var("x", 1))), term(vars(var("y"))));
+        assertNotEquals(term(3), term(2));
+    }
+
+    @Test
     public void testPolToString() {
         assertEquals("pol({})", pol().toString());
         assertEquals("pol({{}=3})", pol(term(3)).toString());
@@ -77,5 +96,17 @@ public class TestFunctions {
         assertEquals("pol({{x=2}=3})", pol(term(vars(var("x", 2)), 3)).toString());
         assertEquals("pol({{x=2, y=3}=9})", pol(term(vars(var("x", 2), var("y", 3)), 9)).toString());
         assertEquals("pol({{x=2, y=3}=9, {}=8})", pol(term(vars(var("x", 2), var("y", 3)), 9), term(8)).toString());
+    }
+
+    @Test
+    public void testPolEquals() {
+        assertEquals(pol(term(5)), pol(term(3), term(2)));
+        assertNotEquals(pol(term(5)), 5);
+        assertNotEquals(pol(term(5)), pol(term(3)));
+    }
+
+    @Test
+    public void testPolHashCode() {
+        assertEquals(pol(term(5)).hashCode(), pol(term(3), term(2)).hashCode());
     }
 }
