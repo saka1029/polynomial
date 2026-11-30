@@ -14,5 +14,7 @@ Var                                         var(String v)
 
 ## classes
 
-### Term(Map<String, Long> vars, final long coef)
+### Pol(Map<Map<String, Long>, Long> terms)
+### Term(Map<String, Long> vars, long coef)
+### Vars(Map<String, Long> vars)
 ### Var(String var, long power)
