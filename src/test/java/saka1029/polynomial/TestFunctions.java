@@ -28,4 +28,13 @@ public class TestFunctions {
         assertEquals("term({x=2, y=3}, 1)", term(vars(var("x", 2), var("y", 3))).toString());
         assertEquals("term({x=2, y=3}, 3)", term(vars(var("x", 2), var("y", 3)), 3).toString());
     }
+
+    @Test
+    public void testPolToString() {
+        assertEquals("pol({{}=3})", pol(term(3)).toString());
+        assertEquals("pol({{x=2}=1})", pol(term(vars(var("x", 2)))).toString());
+        assertEquals("pol({{x=2}=3})", pol(term(vars(var("x", 2)), 3)).toString());
+        assertEquals("pol({{x=2, y=3}=9})", pol(term(vars(var("x", 2), var("y", 3)), 9)).toString());
+        assertEquals("pol({{x=2, y=3}=9, {}=8})", pol(term(vars(var("x", 2), var("y", 3)), 9), term(8)).toString());
+    }
 }
