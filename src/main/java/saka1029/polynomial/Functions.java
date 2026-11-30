@@ -57,15 +57,10 @@ public class Functions {
     public static class Vars {
         final Map<String, Long> vars;
 
-        static void add(Map<String, Long> map, Var var) {
-            Objects.requireNonNull(var, "var");
-            map.compute(var.var, (x, y) -> y == null ? var.power : y + var.power);
-        }
-
         Vars(Var... vars) {
             Map<String, Long> map = new LinkedHashMap<>();
             for (Var v : vars)
-                add(map, v);
+                map.compute(v.var, (x, y) -> y == null ? v.power : y + v.power);
             this.vars = map;
         }
 
