@@ -3,6 +3,8 @@ package saka1029.polynomial;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.fail;
 import static saka1029.polynomial.Functions.*;
 
 public class TestFunctions {
@@ -14,10 +16,47 @@ public class TestFunctions {
     }
 
     @Test
+    public void testVarEquals() {
+        assertEquals(var("x", 1), var("x"));
+        assertEquals(var("x", 2), var("x", 2));
+        assertNotEquals(var("x"), "x");
+        assertNotEquals(var("x"), var("x", 2));
+        assertNotEquals(var("x"), var("y"));
+    }
+
+    @Test
+    public void testHashCode() {
+        assertEquals(var("x", 1).hashCode(), var("x").hashCode());
+    }
+
+    @Test
+    public void testVar() {
+        try {
+            var("x", -1);
+            fail();
+        } catch (PolException e) {
+            assertEquals("power must be > 0 but '-1'", e.getMessage());
+        }
+    }
+
+    @Test
     public void testVarsToString() {
         assertEquals("vars({x=2, y=3})", vars(var("x", 2), var("y", 3)).toString());
         assertEquals("vars({x=2, y=1})", vars(var("x", 2), var("y")).toString());
         assertEquals("vars({x=7, y=1})", vars(var("x", 2), var("y"), var("x", 5)).toString());
+    }
+
+    @Test
+    public void testVarsEquals() {
+        assertEquals(vars(var("x", 2)), vars(var("x", 1), var("x")));
+        assertNotEquals(vars(var("x")), "x");
+        assertNotEquals(vars(var("x")), vars(var("y")));
+        assertNotEquals(vars(var("x")), vars(var("x", 2)));
+    }
+
+    @Test
+    public void testVarsHashCode() {
+        assertEquals(vars(var("x", 2)).hashCode(), vars(var("x", 1), var("x")).hashCode());
     }
 
     @Test
@@ -31,7 +70,9 @@ public class TestFunctions {
 
     @Test
     public void testPolToString() {
+        assertEquals("pol({})", pol().toString());
         assertEquals("pol({{}=3})", pol(term(3)).toString());
+        assertEquals("pol({})", pol(term(3), term(-3)).toString());
         assertEquals("pol({{x=2}=1})", pol(term(vars(var("x", 2)))).toString());
         assertEquals("pol({{x=2}=3})", pol(term(vars(var("x", 2)), 3)).toString());
         assertEquals("pol({{x=2, y=3}=9})", pol(term(vars(var("x", 2), var("y", 3)), 9)).toString());
