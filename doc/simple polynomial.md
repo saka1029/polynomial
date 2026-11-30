@@ -11,3 +11,8 @@ Map<String, Long>                       vars(Var... vars)
 Var                                         var(String v, long p)
 Var                                         var(String v)
 ```
+
+## classes
+
+### Term(Map<String, Long> vars, final long coef)
+### Var(String var, long power)
