@@ -51,39 +51,19 @@ public class TestFunctions {
     }
 
     @Test
-    public void testVarsToString() {
-        assertEquals("vars({x=2, y=3})", vars(var("x", 2), var("y", 3)).toString());
-        assertEquals("vars({x=2, y=1})", vars(var("x", 2), var("y")).toString());
-        assertEquals("vars({x=7, y=1})", vars(var("x", 2), var("y"), var("x", 5)).toString());
-    }
-
-    @Test
-    public void testVarsEquals() {
-        assertEquals(vars(var("x", 2)), vars(var("x", 1), var("x")));
-        assertNotEquals(vars(var("x")), "x");
-        assertNotEquals(vars(var("x")), vars(var("y")));
-        assertNotEquals(vars(var("x")), vars(var("x", 2)));
-    }
-
-    @Test
-    public void testVarsHashCode() {
-        assertEquals(vars(var("x", 2)).hashCode(), vars(var("x", 1), var("x")).hashCode());
-    }
-
-    @Test
     public void testTermToString() {
         assertEquals("term({}, 3)", term(3).toString());
-        assertEquals("term({x=1}, 1)", term(vars(var("x"))).toString());
-        assertEquals("term({x=1}, 3)", term(vars(var("x")), 3).toString());
-        assertEquals("term({x=2, y=3}, 1)", term(vars(var("x", 2), var("y", 3))).toString());
-        assertEquals("term({x=2, y=3}, 3)", term(vars(var("x", 2), var("y", 3)), 3).toString());
+        assertEquals("term({x=1}, 1)", term(var("x")).toString());
+        assertEquals("term({x=1}, 3)", term(3, var("x")).toString());
+        assertEquals("term({x=2, y=3}, 1)", term(var("x", 2), var("y", 3)).toString());
+        assertEquals("term({x=2, y=3}, 3)", term(3, var("x", 2), var("y", 3)).toString());
     }
 
     @Test
     public void testTermEquals() {
         assertEquals(term(3), term(3));
         assertNotEquals(term(3), 3);
-        assertNotEquals(term(vars(var("x", 1))), term(vars(var("y"))));
+        assertNotEquals(term(var("x", 1)), term(var("y")));
         assertNotEquals(term(3), term(2));
     }
 
@@ -95,14 +75,14 @@ public class TestFunctions {
 
     @Test
     public void testTermMult() {
-        assertEquals(term(vars(var("x", 2)), 3), mult(term(vars(var("x", 2))), term(3)));
-        assertEquals(term(0), mult(term(vars(var("x", 2))), term(0)));
-        assertEquals(term(vars(var("x", 2), var("y"))),
-            mult(term(vars(var("x", 2))), term(vars(var("y")))));
-        assertEquals(term(vars(var("x", 3))),
-            mult(term(vars(var("x", 2))), term(vars(var("x")))));
-        assertEquals(term(vars(var("x", 3))),
-            mult(term(vars(var("x"), var("x"))), term(vars(var("x")))));
+        assertEquals(term(3, var("x", 2)), mult(term(var("x", 2)), term(3)));
+        assertEquals(term(0), mult(term(var("x", 2)), term(0)));
+        assertEquals(term(var("x", 2), var("y")),
+            mult(term(var("x", 2)), term(var("y"))));
+        assertEquals(term(var("x", 3)),
+            mult(term(var("x", 2)), term(var("x"))));
+        assertEquals(term(var("x", 3)),
+            mult(term(var("x"), var("x")), term(var("x"))));
     }
 
     @Test
@@ -110,10 +90,10 @@ public class TestFunctions {
         assertEquals("pol({})", pol().toString());
         assertEquals("pol({{}=3})", pol(term(3)).toString());
         assertEquals("pol({})", pol(term(3), term(-3)).toString());
-        assertEquals("pol({{x=2}=1})", pol(term(vars(var("x", 2)))).toString());
-        assertEquals("pol({{x=2}=3})", pol(term(vars(var("x", 2)), 3)).toString());
-        assertEquals("pol({{x=2, y=3}=9})", pol(term(vars(var("x", 2), var("y", 3)), 9)).toString());
-        assertEquals("pol({{x=2, y=3}=9, {}=8})", pol(term(vars(var("x", 2), var("y", 3)), 9), term(8)).toString());
+        assertEquals("pol({{x=2}=1})", pol(term(var("x", 2))).toString());
+        assertEquals("pol({{x=2}=3})", pol(term(3, var("x", 2))).toString());
+        assertEquals("pol({{x=2, y=3}=9})", pol(term(9, var("x", 2), var("y", 3))).toString());
+        assertEquals("pol({{x=2, y=3}=9, {}=8})", pol(term(9, var("x", 2), var("y", 3)), term(8)).toString());
     }
 
     @Test
@@ -130,21 +110,27 @@ public class TestFunctions {
 
     @Test
     public void testPolMult() {
-        Pol xp1 = pol(term(vars(var("x"))), term(1));
+        Pol xp1 = pol(term(var("x")), term(1));
         assertEquals("pol({{x=2}=1, {x=1}=2, {}=1})", mult(xp1, xp1).toString());
-        assertEquals(pol(term(vars(var("x", 2))), term(vars(var("x")), 2), term(1)), mult(xp1, xp1));
+        assertEquals(pol(term(var("x", 2)), term(2, var("x")), term(1)), mult(xp1, xp1));
         assertEquals("pol({{x=3}=1, {x=2}=3, {x=1}=3, {}=1})", mult(xp1, mult(xp1, xp1)).toString());
         assertEquals("pol({{x=4}=1, {x=3}=4, {x=2}=6, {x=1}=4, {}=1})", mult(mult(xp1, xp1), mult(xp1, xp1)).toString());
     }
 
     @Test
     public void testPolPow() {
-        Pol xp1 = pol(term(vars(var("x"))), term(1));
+        Pol xp1 = pol(term(var("x")), term(1));
         assertEquals("pol({{}=1})", pow(xp1, 0).toString());
         assertEquals("pol({{x=1}=1, {}=1})", pow(xp1, 1).toString());
         assertEquals("pol({{x=2}=1, {x=1}=2, {}=1})", pow(xp1, 2).toString());
-        assertEquals(pol(term(vars(var("x", 2))), term(vars(var("x")), 2), term(1)), pow(xp1, 2));
+        assertEquals(pol(term(var("x", 2)), term(2, var("x")), term(1)), pow(xp1, 2));
         assertEquals("pol({{x=3}=1, {x=2}=3, {x=1}=3, {}=1})", pow(xp1, 3).toString());
         assertEquals("pol({{x=4}=1, {x=3}=4, {x=2}=6, {x=1}=4, {}=1})", pow(xp1, 4).toString());
+        try {
+            pow(xp1, -1);
+            fail();
+        } catch (PolException x) {
+            assertEquals("power must be >= 0 but '-1'", x.getMessage());
+        }
     }
 }

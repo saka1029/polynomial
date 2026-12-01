@@ -56,50 +56,29 @@ public class Functions {
         return new Var(var, 1L);
     }
 
-    public static class Vars {
+    public static class Term {
+        final long coef;
         final Map<String, Long> vars;
 
-        Vars(Var... vars) {
+        Term(long coef, Map<String, Long> vars) {
+            this.coef = coef;
+            this.vars = vars;
+        }
+
+        static Map<String, Long> vars(Var... vars) {
             Map<String, Long> map = new LinkedHashMap<>();
             for (Var v : vars)
                 map.compute(v.var, (x, y) -> y == null ? v.power : y + v.power);
-            this.vars = map;
+            return map;
         }
 
-        @Override
-        public boolean equals(Object obj) {
-            return obj instanceof Vars v
-                && v.vars.equals(vars);
+        Term(long coef, Var... vars) {
+            this(coef, vars(vars));
         }
 
-        @Override
-        public int hashCode() {
-            return Objects.hash(vars);
-        }
-
-        @Override
-        public String toString() {
-            return "vars(%s)".formatted(vars);
-        }
-    }
-
-    public static Vars vars(Var... vars) {
-        return new Vars(vars);
-    }
-
-    public static class Term {
-        final Map<String, Long> vars;
-        final long coef;
-
-        Term(Map<String, Long> vars, long coef) {
-            Objects.requireNonNull(vars, "vars");
-            this.vars = vars;
-            this.coef = coef;
-        }
-
-        Term(Vars vars, long coef) {
-            this(vars.vars, coef);
-        }
+        // Term(Vars vars, long coef) {
+        //     this(vars.vars, coef);
+        // }
 
         @Override
         public boolean equals(Object obj) {
@@ -119,16 +98,12 @@ public class Functions {
         }
     }
 
-    public static Term term(Vars vars, long coef) {
-        return new Term(vars, coef);
+    public static Term term(long coef, Var... vars) {
+        return new Term(coef, vars);
     }
 
-    public static Term term(Vars vars) {
-        return new Term(vars, 1L);
-    }
-
-    public static Term term(long coef) {
-        return new Term(vars(), coef);
+    public static Term term(Var... vars) {
+        return new Term(1L, vars);
     }
 
     public static Term mult(Term left, Term right) {
@@ -140,7 +115,7 @@ public class Functions {
             nvars.compute(e.getKey(), (k, v) -> v == null ? e.getValue() : v + e.getValue());
         for (var e : right.vars.entrySet())
             nvars.compute(e.getKey(), (k, v) -> v == null ? e.getValue() : v + e.getValue());
-        return new Term(nvars, ncoef);
+        return new Term(ncoef, nvars);
     }
 
     public static class Pol {
@@ -189,9 +164,9 @@ public class Functions {
     public static Pol mult(Pol left, Pol right) {
         List<Term> terms = new ArrayList<>();
         for (var leftEntry : left.terms.entrySet()) {
-            Term leftTerm = new Term(leftEntry.getKey(), leftEntry.getValue());
+            Term leftTerm = new Term(leftEntry.getValue(), leftEntry.getKey());
             for (var rightEntry : right.terms.entrySet()) {
-                Term rightTerm = new Term(rightEntry.getKey(), rightEntry.getValue());
+                Term rightTerm = new Term(rightEntry.getValue(), rightEntry.getKey());
                 terms.add(mult(leftTerm, rightTerm));
             }
         }
@@ -200,7 +175,7 @@ public class Functions {
 
     public static Pol pow(Pol pol, long power) {
         if (power < 0L)
-            throw new PolException("power must be >= 0 but '%d", power);
+            throw new PolException("power must be >= 0 but '%d'", power);
         Pol m = pol(term(1));
         for (long i = 0; i < power; ++i)
             m = mult(m, pol);
