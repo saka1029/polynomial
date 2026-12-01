@@ -76,10 +76,6 @@ public class Functions {
             this(coef, vars(vars));
         }
 
-        // Term(Vars vars, long coef) {
-        //     this(vars.vars, coef);
-        // }
-
         @Override
         public boolean equals(Object obj) {
             return obj instanceof Term t
