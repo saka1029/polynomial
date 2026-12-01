@@ -198,4 +198,12 @@ public class Functions {
         return pol(terms.toArray(Term[]::new));
     }
 
+    public static Pol pow(Pol pol, long power) {
+        if (power < 0L)
+            throw new PolException("power must be >= 0 but '%d", power);
+        Pol m = pol(term(1));
+        for (long i = 0; i < power; ++i)
+            m = mult(m, pol);
+        return m;
+    }
 }
