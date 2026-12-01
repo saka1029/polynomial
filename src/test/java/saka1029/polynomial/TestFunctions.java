@@ -99,6 +99,10 @@ public class TestFunctions {
         assertEquals(term(0), mult(term(vars(var("x", 2))), term(0)));
         assertEquals(term(vars(var("x", 2), var("y"))),
             mult(term(vars(var("x", 2))), term(vars(var("y")))));
+        assertEquals(term(vars(var("x", 3))),
+            mult(term(vars(var("x", 2))), term(vars(var("x")))));
+        assertEquals(term(vars(var("x", 3))),
+            mult(term(vars(var("x"), var("x"))), term(vars(var("x")))));
     }
 
     @Test
