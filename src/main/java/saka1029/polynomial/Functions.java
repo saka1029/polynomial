@@ -94,7 +94,7 @@ public class Functions {
 
         @Override
         public String toString() {
-            return "term(%s, %d)".formatted(vars, coef);
+            return "term(%d, %s)".formatted(coef, vars);
         }
     }
 
@@ -110,9 +110,7 @@ public class Functions {
         long ncoef = left.coef * right.coef;
         if (ncoef == 0)
             return term(0);
-        Map<String, Long> nvars = new LinkedHashMap<>();
-        for (var e : left.vars.entrySet())
-            nvars.compute(e.getKey(), (k, v) -> v == null ? e.getValue() : v + e.getValue());
+        Map<String, Long> nvars = new LinkedHashMap<>(left.vars);
         for (var e : right.vars.entrySet())
             nvars.compute(e.getKey(), (k, v) -> v == null ? e.getValue() : v + e.getValue());
         return new Term(ncoef, nvars);

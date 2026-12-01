@@ -52,11 +52,11 @@ public class TestFunctions {
 
     @Test
     public void testTermToString() {
-        assertEquals("term({}, 3)", term(3).toString());
-        assertEquals("term({x=1}, 1)", term(var("x")).toString());
-        assertEquals("term({x=1}, 3)", term(3, var("x")).toString());
-        assertEquals("term({x=2, y=3}, 1)", term(var("x", 2), var("y", 3)).toString());
-        assertEquals("term({x=2, y=3}, 3)", term(3, var("x", 2), var("y", 3)).toString());
+        assertEquals("term(3, {})", term(3).toString());
+        assertEquals("term(1, {x=1})", term(var("x")).toString());
+        assertEquals("term(3, {x=1})", term(3, var("x")).toString());
+        assertEquals("term(1, {x=2, y=3})", term(var("x", 2), var("y", 3)).toString());
+        assertEquals("term(3, {x=2, y=3})", term(3, var("x", 2), var("y", 3)).toString());
     }
 
     @Test
@@ -77,12 +77,9 @@ public class TestFunctions {
     public void testTermMult() {
         assertEquals(term(3, var("x", 2)), mult(term(var("x", 2)), term(3)));
         assertEquals(term(0), mult(term(var("x", 2)), term(0)));
-        assertEquals(term(var("x", 2), var("y")),
-            mult(term(var("x", 2)), term(var("y"))));
-        assertEquals(term(var("x", 3)),
-            mult(term(var("x", 2)), term(var("x"))));
-        assertEquals(term(var("x", 3)),
-            mult(term(var("x"), var("x")), term(var("x"))));
+        assertEquals(term(var("x", 2), var("y")), mult(term(var("x", 2)), term(var("y"))));
+        assertEquals(term(var("x", 3)), mult(term(var("x", 2)), term(var("x"))));
+        assertEquals(term(var("x", 3)), mult(term(var("x"), var("x")), term(var("x"))));
     }
 
     @Test
