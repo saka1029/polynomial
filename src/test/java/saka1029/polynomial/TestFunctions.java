@@ -88,6 +88,20 @@ public class TestFunctions {
     }
 
     @Test
+    public void testTermHashCode() {
+        assertEquals(term(3).hashCode(), term(3).hashCode());
+        assertNotEquals(term(3).hashCode(), term(2).hashCode());
+    }
+
+    @Test
+    public void testTermMult() {
+        assertEquals(term(vars(var("x", 2)), 3), mult(term(vars(var("x", 2))), term(3)));
+        assertEquals(term(0), mult(term(vars(var("x", 2))), term(0)));
+        assertEquals(term(vars(var("x", 2), var("y"))),
+            mult(term(vars(var("x", 2))), term(vars(var("y")))));
+    }
+
+    @Test
     public void testPolToString() {
         assertEquals("pol({})", pol().toString());
         assertEquals("pol({{}=3})", pol(term(3)).toString());

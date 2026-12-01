@@ -89,10 +89,14 @@ public class Functions {
         final Map<String, Long> vars;
         final long coef;
 
-        Term(Vars vars, long coef) {
+        Term(Map<String, Long> vars, long coef) {
             Objects.requireNonNull(vars, "vars");
-            this.vars = vars.vars;
+            this.vars = vars;
             this.coef = coef;
+        }
+
+        Term(Vars vars, long coef) {
+            this(vars.vars, coef);
         }
 
         @Override
@@ -103,21 +107,38 @@ public class Functions {
         }
 
         @Override
+        public int hashCode() {
+            return Objects.hash(vars, coef);
+        }
+
+        @Override
         public String toString() {
             return "term(%s, %d)".formatted(vars, coef);
         }
     }
 
-    public static Term term(Vars t, long c) {
-        return new Term(t, c);
+    public static Term term(Vars vars, long coef) {
+        return new Term(vars, coef);
     }
 
-    public static Term term(Vars t) {
-        return new Term(t, 1L);
+    public static Term term(Vars vars) {
+        return new Term(vars, 1L);
     }
 
-    public static Term term(long c) {
-        return new Term(vars(), c);
+    public static Term term(long coef) {
+        return new Term(vars(), coef);
+    }
+
+    public static Term mult(Term left, Term right) {
+        long ncoef = left.coef * right.coef;
+        if (ncoef == 0)
+            return term(0);
+        Map<String, Long> nvars = new LinkedHashMap<>();
+        for (var e : left.vars.entrySet())
+            nvars.compute(e.getKey(), (k, v) -> v == null ? e.getValue() : v + e.getValue());
+        for (var e : right.vars.entrySet())
+            nvars.compute(e.getKey(), (k, v) -> v == null ? e.getValue() : v + e.getValue());
+        return new Term(nvars, ncoef);
     }
 
     public static class Pol {
