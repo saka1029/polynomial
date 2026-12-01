@@ -1,6 +1,8 @@
 package saka1029.polynomial;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -182,6 +184,18 @@ public class Functions {
 
     public static Pol pol(Term... terms) {
         return new Pol(terms);
+    }
+
+    public static Pol mult(Pol left, Pol right) {
+        List<Term> terms = new ArrayList<>();
+        for (var leftEntry : left.terms.entrySet()) {
+            Term leftTerm = new Term(leftEntry.getKey(), leftEntry.getValue());
+            for (var rightEntry : left.terms.entrySet()) {
+                Term rightTerm = new Term(rightEntry.getKey(), rightEntry.getValue());
+                terms.add(mult(leftTerm, rightTerm));
+            }
+        }
+        return pol(terms.toArray(Term[]::new));
     }
 
 }
