@@ -190,7 +190,7 @@ public class Functions {
         List<Term> terms = new ArrayList<>();
         for (var leftEntry : left.terms.entrySet()) {
             Term leftTerm = new Term(leftEntry.getKey(), leftEntry.getValue());
-            for (var rightEntry : left.terms.entrySet()) {
+            for (var rightEntry : right.terms.entrySet()) {
                 Term rightTerm = new Term(rightEntry.getKey(), rightEntry.getValue());
                 terms.add(mult(leftTerm, rightTerm));
             }
