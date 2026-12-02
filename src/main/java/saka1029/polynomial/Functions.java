@@ -187,7 +187,8 @@ public class Functions {
 
     public static Pol mult(Pol... pols) {
         int size = pols.length;
-        List<Term> all = new ArrayList<>();
+        List<Term> elements = new ArrayList<>();
+        
         new Object() {
             Term[] terms = new Term[size];
 
@@ -195,7 +196,7 @@ public class Functions {
                 Term term = term(1L);
                 for (int i = 0; i < size; ++i)
                     term = mult(term, terms[i]);
-                all.add(term);
+                elements.add(term);
             }
 
             void process(int i) {
@@ -208,7 +209,7 @@ public class Functions {
                     }
             }
         }.process(0);
-        return pol(all.toArray(Term[]::new));
+        return pol(elements.toArray(Term[]::new));
     }
 
     public static Pol pow(Pol pol, long power) {
