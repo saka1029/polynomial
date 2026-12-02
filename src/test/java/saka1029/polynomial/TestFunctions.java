@@ -27,6 +27,12 @@ public class TestFunctions {
     }
 
     @Test
+    public void testVarToBinaryString() {
+        assertEquals("x^2", var("x", 2).toBinaryString());
+        assertEquals("x", var("x").toBinaryString());
+    }
+
+    @Test
     public void testVarEquals() {
         assertEquals(var("x", 1), var("x"));
         assertEquals(var("x", 2), var("x", 2));
@@ -57,6 +63,15 @@ public class TestFunctions {
         assertEquals("term(3, {x=1})", term(3, var("x")).toString());
         assertEquals("term(1, {x=2, y=3})", term(var("x", 2), var("y", 3)).toString());
         assertEquals("term(3, {x=2, y=3})", term(3, var("x", 2), var("y", 3)).toString());
+    }
+
+    @Test
+    public void testTermToBinaryString() {
+        assertEquals("+3", term(3).toBinaryString());
+        assertEquals("+x", term(var("x")).toBinaryString());
+        assertEquals("+3x", term(3, var("x")).toBinaryString());
+        assertEquals("+x^2y^3", term(var("x", 2), var("y", 3)).toBinaryString());
+        assertEquals("+3x^2y^3", term(3, var("x", 2), var("y", 3)).toBinaryString());
     }
 
     @Test
