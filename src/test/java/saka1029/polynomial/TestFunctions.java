@@ -141,6 +141,7 @@ public class TestFunctions {
         assertEquals(pol(term(var("x", 2)), term(2, var("x")), term(1)), mult(xp1, xp1));
         assertEquals("pol({{x=3}=1, {x=2}=3, {x=1}=3, {}=1})", mult(xp1, mult(xp1, xp1)).toString());
         assertEquals("pol({{x=4}=1, {x=3}=4, {x=2}=6, {x=1}=4, {}=1})", mult(mult(xp1, xp1), mult(xp1, xp1)).toString());
+        assertEquals("pol({{x=4}=1, {x=3}=4, {x=2}=6, {x=1}=4, {}=1})", mult(xp1, xp1, xp1, xp1).toString());
     }
 
     @Test

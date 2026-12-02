@@ -185,16 +185,30 @@ public class Functions {
         return new Pol(terms);
     }
 
-    public static Pol mult(Pol left, Pol right) {
-        List<Term> terms = new ArrayList<>();
-        for (var leftEntry : left.terms.entrySet()) {
-            Term leftTerm = new Term(leftEntry.getValue(), leftEntry.getKey());
-            for (var rightEntry : right.terms.entrySet()) {
-                Term rightTerm = new Term(rightEntry.getValue(), rightEntry.getKey());
-                terms.add(mult(leftTerm, rightTerm));
+    public static Pol mult(Pol... pols) {
+        int size = pols.length;
+        List<Term> all = new ArrayList<>();
+        new Object() {
+            Term[] terms = new Term[size];
+
+            void multAdd() {
+                Term term = term(1L);
+                for (int i = 0; i < size; ++i)
+                    term = mult(term, terms[i]);
+                all.add(term);
             }
-        }
-        return pol(terms.toArray(Term[]::new));
+
+            void process(int i) {
+                if (i >= size)
+                    multAdd();
+                else
+                    for (var e : pols[i].terms.entrySet()) {
+                        terms[i] = new Term(e.getValue(), e.getKey());
+                        process(i + 1);
+                    }
+            }
+        }.process(0);
+        return pol(all.toArray(Term[]::new));
     }
 
     public static Pol pow(Pol pol, long power) {
