@@ -144,11 +144,16 @@ public class TestFunctions {
     public void testPolPow() {
         Pol xp1 = pol(term(var("x")), term(1));
         assertEquals("pol({{}=1})", pow(xp1, 0).toString());
+        assertEquals("+1", pow(xp1, 0).toBinaryString());
         assertEquals("pol({{x=1}=1, {}=1})", pow(xp1, 1).toString());
+        assertEquals("+x+1", pow(xp1, 1).toBinaryString());
         assertEquals("pol({{x=2}=1, {x=1}=2, {}=1})", pow(xp1, 2).toString());
+        assertEquals("+x^2+2x+1", pow(xp1, 2).toBinaryString());
         assertEquals(pol(term(var("x", 2)), term(2, var("x")), term(1)), pow(xp1, 2));
         assertEquals("pol({{x=3}=1, {x=2}=3, {x=1}=3, {}=1})", pow(xp1, 3).toString());
+        assertEquals("+x^3+3x^2+3x+1", pow(xp1, 3).toBinaryString());
         assertEquals("pol({{x=4}=1, {x=3}=4, {x=2}=6, {x=1}=4, {}=1})", pow(xp1, 4).toString());
+        assertEquals("+x^4+4x^3+6x^2+4x+1", pow(xp1, 4).toBinaryString());
         try {
             pow(xp1, -1);
             fail();
