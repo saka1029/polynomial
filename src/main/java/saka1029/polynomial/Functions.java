@@ -150,7 +150,7 @@ public class Functions {
             return "pol(%s)".formatted(terms);
         }
 
-        static String toString(Map<String, Long> vars, long coef) {
+        static String toBinaryString(Map<String, Long> vars, long coef) {
             if (coef == 0L)
                 return "+0";
             if (vars.size() == 0)
@@ -168,7 +168,7 @@ public class Functions {
         public String toBinaryString() {
             StringBuilder sb = new StringBuilder();
             for (var e : terms.entrySet())
-                sb.append(toString(e.getKey(), e.getValue()));
+                sb.append(toBinaryString(e.getKey(), e.getValue()));
             return sb.toString();
         }
     }
