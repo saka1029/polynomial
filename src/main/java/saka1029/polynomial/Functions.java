@@ -188,23 +188,16 @@ public class Functions {
     public static Pol mult(Pol... pols) {
         int size = pols.length;
         List<Term> elements = new ArrayList<>();
-        
         new Object() {
             Term[] terms = new Term[size];
 
-            void multAdd() {
-                Term term = term(1L);
-                for (int i = 0; i < size; ++i)
-                    term = mult(term, terms[i]);
-                elements.add(term);
-            }
-
             void process(int i) {
                 if (i >= size)
-                    multAdd();
+                    elements.add(terms[size - 1]);
                 else
                     for (var e : pols[i].terms.entrySet()) {
-                        terms[i] = new Term(e.getValue(), e.getKey());
+                        Term t = new Term(e.getValue(), e.getKey());
+                        terms[i] = i == 0 ? t : mult(terms[i - 1], t);
                         process(i + 1);
                     }
             }
