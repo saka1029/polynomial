@@ -187,6 +187,8 @@ public class Functions {
 
     public static Pol mult(Pol... pols) {
         int size = pols.length;
+        if (size == 0)
+            return pol();
         List<Term> elements = new ArrayList<>();
         new Object() {
             Term[] terms = new Term[size];
