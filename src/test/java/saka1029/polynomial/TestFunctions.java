@@ -67,6 +67,8 @@ public class TestFunctions {
 
     @Test
     public void testTermToBinaryString() {
+        assertEquals("+1", term().toBinaryString());
+        assertEquals("+0", term(0).toBinaryString());
         assertEquals("+3", term(3).toBinaryString());
         assertEquals("+x", term(var("x")).toBinaryString());
         assertEquals("+3x", term(3, var("x")).toBinaryString());
@@ -111,6 +113,7 @@ public class TestFunctions {
     @Test
     public void testPolToBinaryString() {
         assertEquals("", pol().toBinaryString());
+        assertEquals("", pol(term(0)).toBinaryString());
         assertEquals("+3", pol(term(3)).toBinaryString());
         assertEquals("", pol(term(3), term(-3)).toBinaryString());
         assertEquals("+x^2", pol(term(var("x", 2))).toBinaryString());
