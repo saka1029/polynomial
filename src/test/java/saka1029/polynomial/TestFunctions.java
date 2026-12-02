@@ -94,6 +94,17 @@ public class TestFunctions {
     }
 
     @Test
+    public void testPolToBinaryString() {
+        assertEquals("", pol().toBinaryString());
+        assertEquals("+3", pol(term(3)).toBinaryString());
+        assertEquals("", pol(term(3), term(-3)).toBinaryString());
+        assertEquals("+x^2", pol(term(var("x", 2))).toBinaryString());
+        assertEquals("+3x^2", pol(term(3, var("x", 2))).toBinaryString());
+        assertEquals("+9x^2y^3", pol(term(9, var("x", 2), var("y", 3))).toBinaryString());
+        assertEquals("+9x^2y^3+8", pol(term(9, var("x", 2), var("y", 3)), term(8)).toBinaryString());
+    }
+
+    @Test
     public void testPolEquals() {
         assertEquals(pol(term(5)), pol(term(3), term(2)));
         assertNotEquals(pol(term(5)), 5);

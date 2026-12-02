@@ -149,6 +149,28 @@ public class Functions {
         public String toString() {
             return "pol(%s)".formatted(terms);
         }
+
+        static String toString(Map<String, Long> vars, long coef) {
+            if (coef == 0L)
+                return "+0";
+            if (vars.size() == 0)
+                return "%+d".formatted(coef);
+            StringBuilder sb = new StringBuilder();
+            sb.append(coef == 1L ? "+" : "%+d".formatted(coef));
+            for (var e : vars.entrySet()) {
+                sb.append(e.getKey());
+                if (e.getValue() > 1L)
+                    sb.append("^").append(e.getValue());
+            }
+            return sb.toString();
+        }
+
+        public String toBinaryString() {
+            StringBuilder sb = new StringBuilder();
+            for (var e : terms.entrySet())
+                sb.append(toString(e.getKey(), e.getValue()));
+            return sb.toString();
+        }
     }
 
     public static Pol pol(Term... terms) {
