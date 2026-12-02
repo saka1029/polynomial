@@ -27,6 +27,12 @@ public class TestFunctions {
     }
 
     @Test
+    public void testVarToBinaryString() {
+        assertEquals("x^2", var("x", 2).toBinaryString());
+        assertEquals("x", var("x").toBinaryString());
+    }
+
+    @Test
     public void testVarEquals() {
         assertEquals(var("x", 1), var("x"));
         assertEquals(var("x", 2), var("x", 2));
@@ -57,6 +63,17 @@ public class TestFunctions {
         assertEquals("term(3, {x=1})", term(3, var("x")).toString());
         assertEquals("term(1, {x=2, y=3})", term(var("x", 2), var("y", 3)).toString());
         assertEquals("term(3, {x=2, y=3})", term(3, var("x", 2), var("y", 3)).toString());
+    }
+
+    @Test
+    public void testTermToBinaryString() {
+        assertEquals("+1", term().toBinaryString());
+        assertEquals("+0", term(0).toBinaryString());
+        assertEquals("+3", term(3).toBinaryString());
+        assertEquals("+x", term(var("x")).toBinaryString());
+        assertEquals("+3x", term(3, var("x")).toBinaryString());
+        assertEquals("+x^2y^3", term(var("x", 2), var("y", 3)).toBinaryString());
+        assertEquals("+3x^2y^3", term(3, var("x", 2), var("y", 3)).toBinaryString());
     }
 
     @Test
@@ -96,6 +113,7 @@ public class TestFunctions {
     @Test
     public void testPolToBinaryString() {
         assertEquals("", pol().toBinaryString());
+        assertEquals("", pol(term(0)).toBinaryString());
         assertEquals("+3", pol(term(3)).toBinaryString());
         assertEquals("", pol(term(3), term(-3)).toBinaryString());
         assertEquals("+x^2", pol(term(var("x", 2))).toBinaryString());
@@ -123,17 +141,23 @@ public class TestFunctions {
         assertEquals(pol(term(var("x", 2)), term(2, var("x")), term(1)), mult(xp1, xp1));
         assertEquals("pol({{x=3}=1, {x=2}=3, {x=1}=3, {}=1})", mult(xp1, mult(xp1, xp1)).toString());
         assertEquals("pol({{x=4}=1, {x=3}=4, {x=2}=6, {x=1}=4, {}=1})", mult(mult(xp1, xp1), mult(xp1, xp1)).toString());
+        assertEquals("pol({{x=4}=1, {x=3}=4, {x=2}=6, {x=1}=4, {}=1})", mult(xp1, xp1, xp1, xp1).toString());
     }
 
     @Test
     public void testPolPow() {
         Pol xp1 = pol(term(var("x")), term(1));
         assertEquals("pol({{}=1})", pow(xp1, 0).toString());
+        assertEquals("+1", pow(xp1, 0).toBinaryString());
         assertEquals("pol({{x=1}=1, {}=1})", pow(xp1, 1).toString());
+        assertEquals("+x+1", pow(xp1, 1).toBinaryString());
         assertEquals("pol({{x=2}=1, {x=1}=2, {}=1})", pow(xp1, 2).toString());
+        assertEquals("+x^2+2x+1", pow(xp1, 2).toBinaryString());
         assertEquals(pol(term(var("x", 2)), term(2, var("x")), term(1)), pow(xp1, 2));
         assertEquals("pol({{x=3}=1, {x=2}=3, {x=1}=3, {}=1})", pow(xp1, 3).toString());
+        assertEquals("+x^3+3x^2+3x+1", pow(xp1, 3).toBinaryString());
         assertEquals("pol({{x=4}=1, {x=3}=4, {x=2}=6, {x=1}=4, {}=1})", pow(xp1, 4).toString());
+        assertEquals("+x^4+4x^3+6x^2+4x+1", pow(xp1, 4).toBinaryString());
         try {
             pow(xp1, -1);
             fail();

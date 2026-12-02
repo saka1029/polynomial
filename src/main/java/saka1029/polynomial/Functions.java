@@ -46,6 +46,10 @@ public class Functions {
         public String toString() {
             return "var(%s, %d)".formatted(var, power);
         }
+
+        public String toBinaryString() {
+            return var + (power == 1L ? "" : "^" + power);
+        }
     }
 
     public static Var var(String var, long power) {
@@ -54,6 +58,21 @@ public class Functions {
 
     public static Var var(String var) {
         return new Var(var, 1L);
+    }
+
+    static String toBinaryString(Map<String, Long> vars, long coef) {
+        if (coef == 0L)
+            return "+0";
+        if (vars.size() == 0)
+            return "%+d".formatted(coef);
+        StringBuilder sb = new StringBuilder();
+        sb.append(coef == 1L ? "+" : "%+d".formatted(coef));
+        for (var e : vars.entrySet()) {
+            sb.append(e.getKey());
+            if (e.getValue() > 1L)
+                sb.append("^").append(e.getValue());
+        }
+        return sb.toString();
     }
 
     public static class Term {
@@ -91,6 +110,10 @@ public class Functions {
         @Override
         public String toString() {
             return "term(%d, %s)".formatted(coef, vars);
+        }
+
+        public String toBinaryString() {
+            return Functions.toBinaryString(vars, coef);
         }
     }
 
@@ -150,25 +173,10 @@ public class Functions {
             return "pol(%s)".formatted(terms);
         }
 
-        static String toBinaryString(Map<String, Long> vars, long coef) {
-            if (coef == 0L)
-                return "+0";
-            if (vars.size() == 0)
-                return "%+d".formatted(coef);
-            StringBuilder sb = new StringBuilder();
-            sb.append(coef == 1L ? "+" : "%+d".formatted(coef));
-            for (var e : vars.entrySet()) {
-                sb.append(e.getKey());
-                if (e.getValue() > 1L)
-                    sb.append("^").append(e.getValue());
-            }
-            return sb.toString();
-        }
-
         public String toBinaryString() {
             StringBuilder sb = new StringBuilder();
             for (var e : terms.entrySet())
-                sb.append(toBinaryString(e.getKey(), e.getValue()));
+                sb.append(Functions.toBinaryString(e.getKey(), e.getValue()));
             return sb.toString();
         }
     }
@@ -177,16 +185,31 @@ public class Functions {
         return new Pol(terms);
     }
 
-    public static Pol mult(Pol left, Pol right) {
-        List<Term> terms = new ArrayList<>();
-        for (var leftEntry : left.terms.entrySet()) {
-            Term leftTerm = new Term(leftEntry.getValue(), leftEntry.getKey());
-            for (var rightEntry : right.terms.entrySet()) {
-                Term rightTerm = new Term(rightEntry.getValue(), rightEntry.getKey());
-                terms.add(mult(leftTerm, rightTerm));
+    public static Pol mult(Pol... pols) {
+        int size = pols.length;
+        List<Term> elements = new ArrayList<>();
+        
+        new Object() {
+            Term[] terms = new Term[size];
+
+            void multAdd() {
+                Term term = term(1L);
+                for (int i = 0; i < size; ++i)
+                    term = mult(term, terms[i]);
+                elements.add(term);
             }
-        }
-        return pol(terms.toArray(Term[]::new));
+
+            void process(int i) {
+                if (i >= size)
+                    multAdd();
+                else
+                    for (var e : pols[i].terms.entrySet()) {
+                        terms[i] = new Term(e.getValue(), e.getKey());
+                        process(i + 1);
+                    }
+            }
+        }.process(0);
+        return pol(elements.toArray(Term[]::new));
     }
 
     public static Pol pow(Pol pol, long power) {
