@@ -6,9 +6,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-public class Functions {
+public class Polynomials {
 
-    private Functions() {}
+    private Polynomials() {}
 
     public static class PolException extends RuntimeException {
         public PolException(String format, Object... args) {
@@ -113,7 +113,7 @@ public class Functions {
         }
 
         public String toBinaryString() {
-            return Functions.toBinaryString(vars, coef);
+            return Polynomials.toBinaryString(vars, coef);
         }
     }
 
@@ -176,7 +176,7 @@ public class Functions {
         public String toBinaryString() {
             StringBuilder sb = new StringBuilder();
             for (var e : terms.entrySet())
-                sb.append(Functions.toBinaryString(e.getKey(), e.getValue()));
+                sb.append(Polynomials.toBinaryString(e.getKey(), e.getValue()));
             return sb.toString();
         }
     }
