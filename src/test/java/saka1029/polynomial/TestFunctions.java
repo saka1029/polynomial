@@ -172,10 +172,11 @@ public class TestFunctions {
     @Test
     public void testParser() {
         assertEquals(pol(term(-1L)), pol("-1"));
+        assertEquals(pol(term(-3L, var("x"))), pol("-x * 3"));
         assertEquals(pol(term(-8L)), pol("-2^3"));
         assertEquals(pol(term(var("x", 2))), pol("x^2"));
         assertEquals(pol(term(-3L, var("x", 2))), pol("-3x^2"));
-        assertEquals(pol(term(var("x", 2)), term(var("x")), term(1)), pol("x^2+x+1"));
+        assertEquals(pol(term(var("x", 2)), term(var("x")), term(1)), pol("x^2 + x + 1"));
         assertEquals(pol(term(2, var("x", 2), var("y", 3))), pol("2x^2y^3"));
     }
 }
