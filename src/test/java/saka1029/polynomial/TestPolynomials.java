@@ -7,7 +7,7 @@ import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.fail;
 import static saka1029.polynomial.Polynomials.*;
 
-public class TestFunctions {
+public class TestPolynomials {
 
     @Test
     public void testPolException() {
