@@ -310,4 +310,8 @@ public class Functions {
             return pol(terms.toArray(Term[]::new));
         }
     }
+
+    public static Pol pol(String input) {
+        return new Parser(input).parsePol();
+    }
 }
