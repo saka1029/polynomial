@@ -307,6 +307,7 @@ public class Polynomials {
                     terms.add(parseTerm(-1L));
                 else
                     break;
+            // eat('+')で末尾の空白は消費されている。
             if (ch != -1)
                 throw new PolException("extra string '%s%s'",
                     Character.toString(ch), new String(input, index, input.length - index));
