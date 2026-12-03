@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 public class Polynomials {
 
@@ -50,6 +51,10 @@ public class Polynomials {
         public String toBinaryString() {
             return var + (power == 1L ? "" : "^" + power);
         }
+
+        public String toSuperBinaryString() {
+            return var + (power == 1L ? "" : superscript(power));
+        }
     }
 
     public static Var var(String var, long power) {
@@ -71,6 +76,29 @@ public class Polynomials {
             sb.append(e.getKey());
             if (e.getValue() > 1L)
                 sb.append("^").append(e.getValue());
+        }
+        return sb.toString();
+    }
+
+    static String SUPERS = "⁰¹²³⁴⁵⁶⁷⁸⁹"; 
+    static String superscript(long n) {
+        return Long.toString(n).chars()
+            .map(i -> Character.digit(i, 10))
+            .mapToObj(i -> SUPERS.substring(i, i + 1))
+            .collect(Collectors.joining());
+    }
+
+    static String toSuperBinaryString(Map<String, Long> vars, long coef) {
+        if (coef == 0L)
+            return "+0";
+        if (vars.size() == 0)
+            return "%+d".formatted(coef);
+        StringBuilder sb = new StringBuilder();
+        sb.append(coef == 1L ? "+" : coef == -1L ? "-" : "%+d".formatted(coef));
+        for (var e : vars.entrySet()) {
+            sb.append(e.getKey());
+            if (e.getValue() > 1L)
+                sb.append(superscript(e.getValue()));
         }
         return sb.toString();
     }
@@ -114,6 +142,10 @@ public class Polynomials {
 
         public String toBinaryString() {
             return Polynomials.toBinaryString(vars, coef);
+        }
+
+        public String toSuperBinaryString() {
+            return Polynomials.toSuperBinaryString(vars, coef);
         }
     }
 
@@ -177,6 +209,13 @@ public class Polynomials {
             StringBuilder sb = new StringBuilder();
             for (var e : terms.entrySet())
                 sb.append(Polynomials.toBinaryString(e.getKey(), e.getValue()));
+            return sb.toString();
+        }
+
+        public String toSuperBinaryString() {
+            StringBuilder sb = new StringBuilder();
+            for (var e : terms.entrySet())
+                sb.append(Polynomials.toSuperBinaryString(e.getKey(), e.getValue()));
             return sb.toString();
         }
     }
