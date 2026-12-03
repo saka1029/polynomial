@@ -309,8 +309,8 @@ public class Polynomials {
                     break;
             // eat('+')で末尾の空白は消費されている。
             if (ch != -1)
-                throw new PolException("extra string '%s%s'",
-                    Character.toString(ch), new String(input, index, input.length - index));
+                throw new PolException("extra string '%s'",
+                    new String(input, index - 1, input.length - index + 1));
             return pol(terms.toArray(Term[]::new));
         }
     }
