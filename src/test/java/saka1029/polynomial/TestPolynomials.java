@@ -184,6 +184,7 @@ public class TestPolynomials {
         assertEquals(pol(term(var("x"))), pol("+x"));
         assertEquals(pol(term(var("x"))), pol("+  x   "));
         assertEquals(pol(term(var("𩸽", 2))), pol("𩸽𩸽"));
+        assertEquals(pol(term(var("x", 2)), term(-4L)), mult(pol("x+2"), pol("x-2")));
     }
 
     @Test
