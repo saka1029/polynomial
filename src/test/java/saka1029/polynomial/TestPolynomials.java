@@ -180,6 +180,7 @@ public class TestPolynomials {
         assertEquals(pol(term(2, var("x", 2), var("y", 3))), pol("2x^2y^3"));
         assertEquals(pol(term(-3L, var("x"))), pol("-x3"));
         assertEquals(pol(term(-3L, var("x")), term(-2L)), pol("-x3-2"));
+        assertEquals(pol(term(-2L, var("x", 5))), pol("-x^3*2x^2"));
         assertEquals(pol(term(var("x"))), pol("+x"));
         assertEquals(pol(term(var("x"))), pol("+  x   "));
     }
