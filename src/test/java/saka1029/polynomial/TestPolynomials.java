@@ -33,6 +33,12 @@ public class TestPolynomials {
     }
 
     @Test
+    public void testVarToSuperBinaryString() {
+        assertEquals("x²", var("x", 2).toSuperBinaryString());
+        assertEquals("x", var("x").toSuperBinaryString());
+    }
+
+    @Test
     public void testVarEquals() {
         assertEquals(var("x", 1), var("x"));
         assertEquals(var("x", 2), var("x", 2));
@@ -74,6 +80,17 @@ public class TestPolynomials {
         assertEquals("+3x", term(3, var("x")).toBinaryString());
         assertEquals("+x^2y^3", term(var("x", 2), var("y", 3)).toBinaryString());
         assertEquals("+3x^2y^3", term(3, var("x", 2), var("y", 3)).toBinaryString());
+    }
+
+    @Test
+    public void testTermToSuperBinaryString() {
+        assertEquals("+1", term().toSuperBinaryString());
+        assertEquals("+0", term(0).toSuperBinaryString());
+        assertEquals("+3", term(3).toSuperBinaryString());
+        assertEquals("+x", term(var("x")).toSuperBinaryString());
+        assertEquals("+3x", term(3, var("x")).toSuperBinaryString());
+        assertEquals("+x²y³", term(var("x", 2), var("y", 3)).toSuperBinaryString());
+        assertEquals("+3x²y³", term(3, var("x", 2), var("y", 3)).toSuperBinaryString());
     }
 
     @Test
@@ -120,6 +137,20 @@ public class TestPolynomials {
         assertEquals("+3x^2", pol(term(3, var("x", 2))).toBinaryString());
         assertEquals("+9x^2y^3", pol(term(9, var("x", 2), var("y", 3))).toBinaryString());
         assertEquals("+9x^2y^3+8", pol(term(9, var("x", 2), var("y", 3)), term(8)).toBinaryString());
+    }
+
+    @Test
+    public void testPolToSuperBinaryString() {
+        assertEquals("", pol().toSuperBinaryString());
+        assertEquals("", pol(term(0)).toSuperBinaryString());
+        assertEquals("+3", pol(term(3)).toSuperBinaryString());
+        assertEquals("+x", pol(term(var("x"))).toSuperBinaryString());
+        assertEquals("-x", pol(term(-1, var("x"))).toSuperBinaryString());
+        assertEquals("", pol(term(3), term(-3)).toSuperBinaryString());
+        assertEquals("+x²", pol(term(var("x", 2))).toSuperBinaryString());
+        assertEquals("+3x²", pol(term(3, var("x", 2))).toSuperBinaryString());
+        assertEquals("+9x²y³", pol(term(9, var("x", 2), var("y", 3))).toSuperBinaryString());
+        assertEquals("+9x²y³+8", pol(term(9, var("x", 2), var("y", 3)), term(8)).toSuperBinaryString());
     }
 
     @Test
