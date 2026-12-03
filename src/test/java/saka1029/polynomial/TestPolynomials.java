@@ -183,6 +183,7 @@ public class TestPolynomials {
         assertEquals(pol(term(-2L, var("x", 5))), pol("-x^3*2x^2"));
         assertEquals(pol(term(var("x"))), pol("+x"));
         assertEquals(pol(term(var("x"))), pol("+  x   "));
+        assertEquals(pol(term(var("𩸽", 2))), pol("𩸽𩸽"));
     }
 
     @Test
