@@ -264,7 +264,7 @@ public class Functions {
             if (eat('^')) {
                 spaces();
                 if (!isDigit(ch))
-                    throw new PolException("digit expected after '^' but '%s",
+                    throw new PolException("digit expected after '^' but '%s'",
                         Character.toString(ch));
                 return digits();
             }
@@ -281,8 +281,8 @@ public class Functions {
                 long n = digits();
                 return mult(term, term((long)Math.pow(n, parsePower())));
             } else
-                throw new PolException("unexpected char '%s'"
-                    .formatted(Character.toString(ch)));
+                throw new PolException("unexpected char '%s'",
+                    Character.toString(ch));
         }
 
         Term parseTerm(long sign) {
@@ -307,6 +307,9 @@ public class Functions {
                     terms.add(parseTerm(-1L));
                 else
                     break;
+            if (ch != -1)
+                throw new PolException("extra string '%s%s'",
+                    Character.toString(ch), new String(input, index, input.length - index));
             return pol(terms.toArray(Term[]::new));
         }
     }
