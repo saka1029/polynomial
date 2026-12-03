@@ -42,7 +42,7 @@ public class TestPolynomials {
     }
 
     @Test
-    public void testHashCode() {
+    public void testVarHashCode() {
         assertEquals(var("x", 1).hashCode(), var("x").hashCode());
     }
 
