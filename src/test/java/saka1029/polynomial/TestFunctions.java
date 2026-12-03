@@ -139,6 +139,7 @@ public class TestFunctions {
         Pol xp1 = pol(term(var("x")), term(1));
         assertEquals("pol({})", mult().toString());
         assertEquals("pol({{x=2}=1, {x=1}=2, {}=1})", mult(xp1, xp1).toString());
+        assertEquals("+x^2-y^2", mult(pol(term(var("x")), term(1)), pol(term(var("y")), term(-1))).toBinaryString());
         assertEquals(pol(term(var("x", 2)), term(2, var("x")), term(1)), mult(xp1, xp1));
         assertEquals("pol({{x=3}=1, {x=2}=3, {x=1}=3, {}=1})", mult(xp1, mult(xp1, xp1)).toString());
         assertEquals("pol({{x=4}=1, {x=3}=4, {x=2}=6, {x=1}=4, {}=1})", mult(mult(xp1, xp1), mult(xp1, xp1)).toString());
