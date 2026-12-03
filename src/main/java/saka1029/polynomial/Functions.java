@@ -66,7 +66,7 @@ public class Functions {
         if (vars.size() == 0)
             return "%+d".formatted(coef);
         StringBuilder sb = new StringBuilder();
-        sb.append(coef == 1L ? "+" : "%+d".formatted(coef));
+        sb.append(coef == 1L ? "+" : coef == -1L ? "-" : "%+d".formatted(coef));
         for (var e : vars.entrySet()) {
             sb.append(e.getKey());
             if (e.getValue() > 1L)
@@ -214,5 +214,100 @@ public class Functions {
         for (long i = 0; i < power; ++i)
             m = mult(m, pol);
         return m;
+    }
+
+    public static class Parser {
+        final int[] input;
+        int index = 0, ch;
+
+        Parser(String input) {
+            this.input = input.codePoints().toArray();
+            get();
+        }
+
+        int get() {
+            return ch = index < input.length ? input[index++] : -1;
+        }
+
+        void spaces() {
+            while (Character.isWhitespace(ch))
+                get();
+        }
+
+        boolean eat(int expect) {
+            spaces();
+            if (ch == expect) {
+                get();
+                return true;
+            }
+            return false;
+        }
+
+        static boolean isDigit(int ch) {
+            return ch >= '0' && ch <= '9';
+        }
+
+        static boolean isVariable(int ch) {
+            return Character.isLetter(ch);
+        }
+
+        long digits() {
+            long d = 0;
+            while (isDigit(ch)) {
+                d = d * 10L + Character.digit(ch, 10);
+                get();
+            }
+            return d;
+        }
+
+        long parsePower() {
+            if (eat('^')) {
+                spaces();
+                if (!isDigit(ch))
+                    throw new PolException("digit expected after '^' but '%s",
+                        Character.toString(ch));
+                return digits();
+            }
+            return 1L;
+        }
+
+        Term parsePrimary(Term term) {
+            spaces();
+            if (isVariable(ch)) {
+                String v = Character.toString(ch);
+                get();      // skip variable;
+                return mult(term, term(var(v, parsePower())));
+            } else if (isDigit(ch)) {
+                long n = digits();
+                return mult(term, term((long)Math.pow(n, parsePower())));
+            } else
+                throw new PolException("unexpected char '%s'"
+                    .formatted(Character.toString(ch)));
+        }
+
+        Term parseTerm(long sign) {
+            Term term = term(sign);
+            term = parsePrimary(term);
+            while (true)
+                if (eat('*') || isDigit(ch) || isVariable(ch))
+                    term = parsePrimary(term);
+                else
+                    break;
+            return term;
+        }
+
+        Pol parsePol() {
+            List<Term> terms = new ArrayList<>();
+            long sign = eat('-') ? -1L : eat('+') ? 1L : 1L;
+            terms.add(parseTerm(sign));
+            while (true)
+                if (eat('+'))
+                    terms.add(parseTerm(1L));
+                else if (eat('-'))
+                    terms.add(parseTerm(-1L));
+                else
+                    break;
+            return pol(terms.toArray(Term[]::new));
+        }
     }
 }
