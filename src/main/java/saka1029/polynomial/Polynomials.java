@@ -143,7 +143,7 @@ public class Polynomials {
         public boolean equals(Object obj) {
             return obj instanceof Term t
                 && t.vars.equals(vars)
-                && t.coef == coef;
+                && t.coef.equals(coef);
         }
 
         @Override
@@ -153,7 +153,7 @@ public class Polynomials {
 
         @Override
         public String toString() {
-            return "term(%d, %s)".formatted(coef, vars);
+            return "term(%s, %s)".formatted(coef, vars);
         }
 
         public String toBinaryString() {

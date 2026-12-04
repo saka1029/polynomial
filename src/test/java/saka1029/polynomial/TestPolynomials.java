@@ -66,6 +66,7 @@ public class TestPolynomials {
     public void testTermToString() {
         assertEquals("term(3, {})", term(3).toString());
         assertEquals("term(1, {x=1})", term(var("x")).toString());
+        assertEquals("term(1/3, {x=1})", term(rat(1, 3), var("x")).toString());
         assertEquals("term(3, {x=1})", term(3, var("x")).toString());
         assertEquals("term(1, {x=2, y=3})", term(var("x", 2), var("y", 3)).toString());
         assertEquals("term(3, {x=2, y=3})", term(3, var("x", 2), var("y", 3)).toString());
@@ -77,6 +78,7 @@ public class TestPolynomials {
         assertEquals("+0", term(0).toBinaryString());
         assertEquals("+3", term(3).toBinaryString());
         assertEquals("+x", term(var("x")).toBinaryString());
+        assertEquals("+1/2x", term(rat(2, 4), var("x")).toBinaryString());
         assertEquals("+3x", term(3, var("x")).toBinaryString());
         assertEquals("+x^2y^3", term(var("x", 2), var("y", 3)).toBinaryString());
         assertEquals("+3x^2y^3", term(3, var("x", 2), var("y", 3)).toBinaryString());
