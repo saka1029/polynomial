@@ -20,6 +20,22 @@ public class Polynomials {
         }
     }
 
+    public static Rational rat(long numerator) {
+        return Rational.of(numerator);
+    }
+
+    public static Rational rat(long numerator, long denominator) {
+        return Rational.of(numerator, denominator);
+    }
+
+    public static boolean isZero(Rational r) {
+        return r.equals(Rational.ZERO);
+    }
+
+    public static String signed(Rational r) {
+        return (r.compareTo(Rational.ZERO) >= 0 ? "+" : "") + r;
+    }
+
     public static class Var {
         final String var;
         final long power;
@@ -65,13 +81,13 @@ public class Polynomials {
         return new Var(var, 1L);
     }
 
-    static String toBinaryString(Map<String, Long> vars, long coef) {
-        if (coef == 0L)
+    static String toBinaryString(Map<String, Long> vars, Rational coef) {
+        if (isZero(coef))
             return "+0";
         if (vars.size() == 0)
-            return "%+d".formatted(coef);
+            return signed(coef);
         StringBuilder sb = new StringBuilder();
-        sb.append(coef == 1L ? "+" : coef == -1L ? "-" : "%+d".formatted(coef));
+        sb.append(coef.equals(Rational.ONE) ? "+" : coef.equals(Rational.MINUS_ONE) ? "-" : signed(coef));
         for (var e : vars.entrySet()) {
             sb.append(e.getKey());
             if (e.getValue() > 1L)
@@ -88,13 +104,13 @@ public class Polynomials {
             .collect(Collectors.joining());
     }
 
-    static String toSuperBinaryString(Map<String, Long> vars, long coef) {
-        if (coef == 0L)
+    static String toSuperBinaryString(Map<String, Long> vars, Rational coef) {
+        if (isZero(coef))
             return "+0";
         if (vars.size() == 0)
-            return "%+d".formatted(coef);
+            return signed(coef);
         StringBuilder sb = new StringBuilder();
-        sb.append(coef == 1L ? "+" : coef == -1L ? "-" : "%+d".formatted(coef));
+        sb.append(coef.equals(Rational.ONE) ? "+" : coef.equals(Rational.MINUS_ONE) ? "-" : signed(coef));
         for (var e : vars.entrySet()) {
             sb.append(e.getKey());
             if (e.getValue() > 1L)
@@ -104,10 +120,10 @@ public class Polynomials {
     }
 
     public static class Term {
-        final long coef;
+        final Rational coef;
         final Map<String, Long> vars;
 
-        Term(long coef, Map<String, Long> vars) {
+        Term(Rational coef, Map<String, Long> vars) {
             this.coef = coef;
             this.vars = vars;
         }
@@ -119,7 +135,7 @@ public class Polynomials {
             return map;
         }
 
-        Term(long coef, Var... vars) {
+        Term(Rational coef, Var... vars) {
             this(coef, vars(vars));
         }
 
@@ -149,18 +165,22 @@ public class Polynomials {
         }
     }
 
-    public static Term term(long coef, Var... vars) {
+    public static Term term(Rational coef, Var... vars) {
         return new Term(coef, vars);
     }
 
+    public static Term term(long coef, Var... vars) {
+        return new Term(rat(coef), vars);
+    }
+
     public static Term term(Var... vars) {
-        return new Term(1L, vars);
+        return new Term(Rational.ONE, vars);
     }
 
     public static Term mult(Term left, Term right) {
-        long ncoef = left.coef * right.coef;
-        if (ncoef == 0)
-            return term(0);
+        Rational ncoef = left.coef.multiply(right.coef);
+        if (isZero(ncoef))
+            return term(Rational.ZERO);
         Map<String, Long> nvars = new LinkedHashMap<>(left.vars);
         for (var e : right.vars.entrySet())
             nvars.compute(e.getKey(), (k, v) -> v == null ? e.getValue() : v + e.getValue());
@@ -168,22 +188,22 @@ public class Polynomials {
     }
 
     public static class Pol {
-        final Map<Map<String, Long>, Long> terms;
+        final Map<Map<String, Long>, Rational> terms;
 
-        static void add(Map<Map<String, Long>, Long> map, Term term) {
+        static void add(Map<Map<String, Long>, Rational> map, Term term) {
             Objects.requireNonNull(term.vars, "term.vars");
-            long coef = term.coef;
-            Long old = map.get(term.vars);
+            Rational coef = term.coef;
+            Rational old = map.get(term.vars);
             if (old != null)
-                coef += old;
-            if (coef != 0L)
+                coef = coef.add(old);
+            if (!isZero(coef))
                 map.put(term.vars, coef);
             else
                 map.remove(term.vars);
         }
 
         Pol(Term... terms) {
-            Map<Map<String, Long>, Long> map = new LinkedHashMap<>();
+            Map<Map<String, Long>, Rational> map = new LinkedHashMap<>();
             for (Term t : terms)
                 add(map, t);
             this.terms = map;
@@ -249,7 +269,7 @@ public class Polynomials {
     public static Pol pow(Pol pol, long power) {
         if (power < 0L)
             throw new PolException("power must be >= 0 but '%d'", power);
-        Pol m = pol(term(1));
+        Pol m = pol(term(Rational.ONE));
         for (long i = 0; i < power; ++i)
             m = mult(m, pol);
         return m;
@@ -291,12 +311,28 @@ public class Polynomials {
         }
 
         long digits() {
-            long d = 0;
+            StringBuilder sb = new StringBuilder();
             while (isDigit(ch)) {
-                d = d * 10L + Character.digit(ch, 10);
+                sb.appendCodePoint(ch);
                 get();
             }
-            return d;
+            return Long.parseLong(sb.toString());
+        }
+
+        Rational rational() {
+            StringBuilder sb = new StringBuilder();
+            while (isDigit(ch)) {
+                sb.appendCodePoint(ch);
+                get();
+            }
+            if (eat('/')) {
+                sb.appendCodePoint('/');
+                while (isDigit(ch)) {
+                    sb.appendCodePoint(ch);
+                    get();
+                }
+            }
+            return Rational.parseRational(sb.toString());
         }
 
         long parsePower() {
@@ -318,13 +354,13 @@ public class Polynomials {
                 return mult(term, term(var(v, parsePower())));
             } else if (isDigit(ch)) {
                 long n = digits();
-                return mult(term, term((long)Math.pow(n, parsePower())));
+                return mult(term, term(rat((long)Math.pow(n, parsePower()))));
             } else
                 throw new PolException("unexpected char '%s'",
                     Character.toString(ch));
         }
 
-        Term parseTerm(long sign) {
+        Term parseTerm(Rational sign) {
             Term term = term(sign);
             term = parsePrimary(term);
             while (true)
@@ -337,13 +373,15 @@ public class Polynomials {
 
         Pol parsePol() {
             List<Term> terms = new ArrayList<>();
-            long sign = eat('-') ? -1L : eat('+') ? 1L : 1L;
+            Rational sign = eat('-') ? Rational.MINUS_ONE
+                : eat('+') ? Rational.ONE
+                : Rational.ONE;
             terms.add(parseTerm(sign));
             while (true)
                 if (eat('+'))
-                    terms.add(parseTerm(1L));
+                    terms.add(parseTerm(Rational.ONE));
                 else if (eat('-'))
-                    terms.add(parseTerm(-1L));
+                    terms.add(parseTerm(Rational.MINUS_ONE));
                 else
                     break;
             // eat('+')で末尾の空白は消費されている。
